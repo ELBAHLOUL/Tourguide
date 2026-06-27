@@ -1,0 +1,6 @@
+{
+  "name": "SummitBerber",
+  "description": "A professional trail management and PDF documentation tool for guides to log hikes, manage trails, and generate PDF guides.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
