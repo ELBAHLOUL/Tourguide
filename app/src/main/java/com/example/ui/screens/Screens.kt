@@ -134,7 +134,11 @@ fun getFileName(context: android.content.Context, uri: Uri): String {
 // Global open and share PDF helpers
 fun openPdfFile(context: android.content.Context, filePath: String) {
     try {
-        val file = File(filePath)
+        val file = java.io.File(filePath)
+        if (!file.exists()) {
+            android.widget.Toast.makeText(context, "PDF file not found.", android.widget.Toast.LENGTH_SHORT).show()
+            return
+        }
         val uri = androidx.core.content.FileProvider.getUriForFile(
             context,
             "${context.packageName}.fileprovider",
@@ -145,7 +149,8 @@ fun openPdfFile(context: android.content.Context, filePath: String) {
             flags = android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_ACTIVITY_NEW_TASK
         }
         context.startActivity(intent)
-    } catch (e: Exception) {
+    } catch (t: Throwable) {
+        t.printStackTrace()
         android.widget.Toast.makeText(context, "No PDF reader found. Sharing report...", android.widget.Toast.LENGTH_SHORT).show()
         sharePdfFile(context, filePath)
     }
@@ -153,7 +158,11 @@ fun openPdfFile(context: android.content.Context, filePath: String) {
 
 fun sharePdfFile(context: android.content.Context, filePath: String) {
     try {
-        val file = File(filePath)
+        val file = java.io.File(filePath)
+        if (!file.exists()) {
+            android.widget.Toast.makeText(context, "PDF file not found.", android.widget.Toast.LENGTH_SHORT).show()
+            return
+        }
         val uri = androidx.core.content.FileProvider.getUriForFile(
             context,
             "${context.packageName}.fileprovider",
@@ -164,8 +173,12 @@ fun sharePdfFile(context: android.content.Context, filePath: String) {
             putExtra(android.content.Intent.EXTRA_STREAM, uri)
             flags = android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_ACTIVITY_NEW_TASK
         }
-        context.startActivity(android.content.Intent.createChooser(intent, "Share Trail PDF Report"))
-    } catch (e: Exception) {
+        val chooserIntent = android.content.Intent.createChooser(intent, "Share Trail PDF Report").apply {
+            addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(chooserIntent)
+    } catch (t: Throwable) {
+        t.printStackTrace()
         android.widget.Toast.makeText(context, "Error sharing PDF file.", android.widget.Toast.LENGTH_SHORT).show()
     }
 }
